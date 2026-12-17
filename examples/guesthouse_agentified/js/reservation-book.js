@@ -275,10 +275,33 @@ export class ReservationBook {
     // Leave out 0, O, 1 and I, which are easy to mix up.
     const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     let code = "TW-";
-    while (code.length < 7) code += letters[Math.floor(Math.random() * letters.length)];
+    while (code.length < 7) code += letters[ReservationBook.randomIndex(letters.length)];
     for (const booking of this.bookings) {
       if (booking.code === code) return this.newCode();
     }
     return code;
+  }
+
+  /**
+   * Pick one index below a limit from the platform's random source.
+   *
+   * The code stands in for the booking when a guest looks it up, so it must not
+   * come from Math.random(), whose sequence can be worked out from other values
+   * the page produces. crypto.getRandomValues is used wherever the platform has
+   * it; Math.random() is kept only for environments without it.
+   *
+   * :param limit: the number of choices, from 1 to 256
+   * :return: an index from 0 to limit - 1
+   */
+  static randomIndex(limit) {
+    const source = globalThis.crypto;
+    if (typeof source?.getRandomValues !== "function") return Math.floor(Math.random() * limit);
+    // Skip the bytes above the highest whole multiple of limit, so no letter is likelier than another.
+    const ceiling = Math.floor(256 / limit) * limit;
+    const byte = new Uint8Array(1);
+    for (;;) {
+      source.getRandomValues(byte);
+      if (byte[0] < ceiling) return byte[0] % limit;
+    }
   }
 }
