@@ -176,7 +176,9 @@ class PanelKeyTest {
       await chrome?.stop();
       server?.kill();
       routers.server.close();
-      await rm(out, {recursive: true, force: true});
+      // Chrome's helper processes may still be writing its cache when it exits; retry
+      // the cleanup so the test does not fail on ENOTEMPTY (seen on the Ubuntu runner).
+      await rm(out, {recursive: true, force: true, maxRetries: 5, retryDelay: 100});
     }
   }
 }
