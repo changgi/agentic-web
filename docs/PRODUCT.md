@@ -23,7 +23,7 @@ Personal AI agents are trapped inside the platforms that host them. Without an o
 
 ## Success metrics
 
-- `node --test "tests/**/*.test.mjs"` → 0 failures. Measured 2026-12-25: 217 tests, 213 pass, 4 skipped, 0 fail. The 4 skips are browser and topology cases; they are reported, never counted as pass.
+- `node --test "tests/**/*.test.mjs"` → 0 failures. Measured 2026-12-25: 217 tests, 0 fail. Locally without Chrome: 213 pass and 4 skipped; on the Ubuntu CI runner with Chrome: 214 pass and 3 skipped. Skipped tests are browser or topology cases and are reported, never counted as pass.
 - `node --test "examples/*/tests/*.test.mjs"` → 122 tests, 0 failures (guesthouse 35, harbor tours 55, pizza 32).
 - `build_network.mjs --check` on the three agentified examples exits 0 with no ERROR and no file out of date.
 - `check_partner.mjs http://127.0.0.1:8083/little_oven_pizza --origin http://127.0.0.1:8080` exits 0 against the locally served site (`OK: ... can be called from ...`).
