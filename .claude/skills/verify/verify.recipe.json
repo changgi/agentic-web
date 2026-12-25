@@ -1,0 +1,41 @@
+{
+  "schema": "verify-recipe.v1",
+  "project": "agentic-web",
+  "stack": "static",
+  "build": [
+    "node skills/agentify-website/scripts/build_network.mjs examples/guesthouse_agentified/tidewhistle_guesthouse.hocon --manifest examples/guesthouse_agentified/agent-manifest.json --check",
+    "node skills/agentify-website/scripts/build_network.mjs examples/harbor_tours_agentified/marrow_point_harbor_tours.hocon --manifest examples/harbor_tours_agentified/agent-manifest.json --check",
+    "node skills/agentify-website/scripts/build_network.mjs examples/marrow_point_pizza_agentified/little_oven_pizza.hocon --manifest examples/marrow_point_pizza_agentified/agent-manifest.json --check"
+  ],
+  "launch": {
+    "command": "node skills/agentify-website/scripts/serve_site.mjs examples/marrow_point_pizza_agentified --host 127.0.0.1 --port 8083",
+    "port": 8083,
+    "health_url": "http://127.0.0.1:8083/",
+    "ready_timeout_s": 30
+  },
+  "checks": [
+    {
+      "name": "home-200",
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8083/",
+      "expect": { "exit_code": 0, "contains": "200" }
+    },
+    {
+      "name": "partner-check",
+      "command": "node skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8083/little_oven_pizza --origin http://127.0.0.1:8080",
+      "expect": { "exit_code": 0, "contains": "OK: http://127.0.0.1:8083/little_oven_pizza can be called from http://127.0.0.1:8080." }
+    },
+    {
+      "name": "node-tests",
+      "command": "node --test \"tests/**/*.test.mjs\"",
+      "expect": { "exit_code": 0, "contains": "fail 0" }
+    },
+    {
+      "name": "example-tests",
+      "command": "node --test \"examples/*/tests/*.test.mjs\"",
+      "expect": { "exit_code": 0, "contains": "fail 0" }
+    }
+  ],
+  "budgets": { "ready_ms": 3000, "ci_p90_minutes": 10 },
+  "timeout_s": 900,
+  "skip_policy": "fail"
+}
