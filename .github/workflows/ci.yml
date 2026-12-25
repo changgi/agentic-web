@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check agent network files
+        run: |
+          node skills/agentify-website/scripts/build_network.mjs examples/guesthouse_agentified/tidewhistle_guesthouse.hocon --manifest examples/guesthouse_agentified/agent-manifest.json --check
+          node skills/agentify-website/scripts/build_network.mjs examples/harbor_tours_agentified/marrow_point_harbor_tours.hocon --manifest examples/harbor_tours_agentified/agent-manifest.json --check
+          node skills/agentify-website/scripts/build_network.mjs examples/marrow_point_pizza_agentified/little_oven_pizza.hocon --manifest examples/marrow_point_pizza_agentified/agent-manifest.json --check
+
+      - name: Node tests
+        run: node --test "tests/**/*.test.mjs"
+      - name: Example tests
+        run: node --test "examples/*/tests/*.test.mjs"
+
+      - name: Live partner check
+        run: |
+          node skills/agentify-website/scripts/serve_site.mjs examples/marrow_point_pizza_agentified --host 127.0.0.1 --port 8083 &
+          server=$!
+          for i in $(seq 1 30); do
+            if curl -sf -o /dev/null http://127.0.0.1:8083/; then break; fi
+            sleep 0.5
+          done
+          node skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8083/little_oven_pizza --origin http://127.0.0.1:8080
+          kill "${server}"
+
