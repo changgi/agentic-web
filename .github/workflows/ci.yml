@@ -41,3 +41,14 @@ jobs:
           node skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8083/little_oven_pizza --origin http://127.0.0.1:8080
           kill "${server}"
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Gate self-test (mutation — the suite must stop on a defect)
+        run: python3 scripts/gate_selftest.py
+
+      - name: Doc–code number sync
+        run: python3 scripts/verify_doc_sync.py --gate
+
