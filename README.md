@@ -324,6 +324,13 @@ OK: http://127.0.0.1:8080/tidewhistle_guesthouse can be called from http://local
 
 Leave out `--origin` to check a site as any other site would see it.
 
+### Gates (self-test · doc numbers)
+
+`.github/workflows/ci.yml` runs the checks above, then two gate steps (Node 22 · Python 3.12):
+
+- Gate self-test — `python3 scripts/gate_selftest.py`: puts defects into the site server and the partner checker and checks that the test suite (`node --test "tests/**/*.test.mjs" "examples/*/tests/*.test.mjs"`) actually fails — 4 cases (clean + public-file `Access-Control-Allow-Origin: *` removed · sandbox worker CSP weakened · plain-HTTP partner URL accepted).
+- Doc–code number sync — `python3 scripts/verify_doc_sync.py --gate`: checks the numbers in `docs/PRODUCT.md` and `README.md` against the repository — **217** tests in `tests/**` · **122** example tests (guesthouse 35 · harbor tours 55 · pizza 32) · **3** `agentify-website` scripts · **3** agentified examples.
+
 ## Documentation
 
 ### Definition of an agent in .json

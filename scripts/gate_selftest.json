@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "_note": "게이트 결함 주입 자기시험 스펙 — agentic-web(Open Agentic Web 레퍼런스 구현 포크). '결함이 있을 때 빨강 / 없을 때 초록'을 한 쌍으로 둔다. 실행: python3 scripts/gate_selftest.py (scripts/ 기준 ../ 가 저장소 뿌리, node 22+ 가 PATH 에 있어야 한다 — package.json·의존성 없음, Node 표준 test runner 만 쓴다). 게이트는 node --test \"tests/**/*.test.mjs\" \"examples/*/tests/*.test.mjs\" — 본 시험 217(런타임·linking·skill 스크립트) + 예제 시험 122(guesthouse 35 · harbor tours 55 · pizza 32) = 339. 실측(2026-12-27): tests 339 · pass 335 · fail 0 · skipped 4 (CI 러너는 Chrome 이 있어 214 pass · 3 skipped, 합계 동일).",
+  "root": "..",
+  "timeout": 180,
+  "cases": [
+    {
+      "id": "clean-tests",
+      "why": "망가뜨리지 않은 상태에서 본 시험 217개와 예제 시험 122개(합 339)가 모두 통과해 초록인가",
+      "requires": [
+        "command:node"
+      ],
+      "mutations": [],
+      "gate": "node --test \"tests/**/*.test.mjs\" \"examples/*/tests/*.test.mjs\"",
+      "expect": {
+        "exit": "zero",
+        "output_has": [
+          "tests 339",
+          "fail 0"
+        ]
+      }
+    },
+    {
+      "id": "public-cors-header-removed",
+      "why": "serve_site.mjs 가 공용 에이전트 파일(agent-manifest.json·network.json 등)에 붙이는 Access-Control-Allow-Origin: * 를 null 로 바꾸면(다른 출처의 에이전트 사이트가 이 사이트의 공개 파일을 읽지 못하는 회귀 · CWE-346) 시험이 0이 아닌 코드로 멈추는가",
+      "requires": [
+        "command:node"
+      ],
+      "mutations": [
+        {
+          "file": "skills/agentify-website/scripts/serve_site.mjs",
+          "find": "headers[\"Access-Control-Allow-Origin\"] = \"*\";",
+          "replace": "headers[\"Access-Control-Allow-Origin\"] = \"null\";"
+        }
+      ],
+      "gate": "node --test \"tests/**/*.test.mjs\" \"examples/*/tests/*.test.mjs\"",
+      "expect": {
+        "exit": "nonzero"
+      }
+    },
+    {
+      "id": "sandbox-worker-csp-weakened",
+      "why": "serve_site.mjs 가 /runtime/sandbox-worker.js 에 붙이는 WORKER_CSP(default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none') 를 default-src * 로 느슨하게 바꾸면(샌드박스 워커 격리 상실 · CWE-693) 시험이 0이 아닌 코드로 멈추는가",
+      "requires": [
+        "command:node"
+      ],
+      "mutations": [
+        {
+          "file": "skills/agentify-website/scripts/serve_site.mjs",
+          "find": "headers[\"Content-Security-Policy\"] = SiteServer.WORKER_CSP;",
+          "replace": "headers[\"Content-Security-Policy\"] = \"default-src *\";"
+        }
+      ],
+      "gate": "node --test \"tests/**/*.test.mjs\" \"examples/*/tests/*.test.mjs\"",
+      "expect": {
+        "exit": "nonzero"
+      }
+    },
+    {
+      "id": "plain-http-partner-allowed",
+      "why": "check_partner.mjs 의 http 거부 가드(loopback 이 아닌 호스트의 http 파트너 URL은 오류)를 끄면(평문 http 로 공개 파일을 주고받는 회귀 · CWE-319) 시험이 0이 아닌 코드로 멈추는가",
+      "requires": [
+        "command:node"
+      ],
+      "mutations": [
+        {
+          "file": "skills/agentify-website/scripts/check_partner.mjs",
+          "find": "if (url.protocol === \"http:\" && !PartnerCheck.LOOPBACK_HOSTS.includes(url.hostname)) {",
+          "replace": "if (url.protocol === \"http:\" && false) {"
+        }
+      ],
+      "gate": "node --test \"tests/**/*.test.mjs\" \"examples/*/tests/*.test.mjs\"",
+      "expect": {
+        "exit": "nonzero"
+      }
+    }
+  ]
+}

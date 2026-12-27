@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "updated": "2026-12-27",
+  "note": "문서에 적힌 수치의 '지금 값'과 '지난 값'. 지난 값이 현재 주장으로 남아 있으면 scripts/verify_doc_sync.py 가 잡는다. 값은 문서(docs/PRODUCT.md · README.md)와 저장소 실물에서 다시 잰 것만 적는다(2026-12-27).",
+  "scan": [
+    "README.md",
+    "docs/PRODUCT.md",
+    "docs/WEEKLY_MAINTENANCE.md",
+    "docs/quickstart.md"
+  ],
+  "history_window_lines": 6,
+  "history_markers": [],
+  "history_note": "이 저장소의 문서(docs/PRODUCT.md 「Measured 2026-12-25: 217 tests」)는 측정 날짜와 수치를 같은 줄에 두고 그 수치를 현재 지표로 주장한다 — 날짜가 붙었다고 옛 값으로 봐주면 수치 드리프트가 그대로 통과한다(2026-12-27 변이 확인). 그래서 기록(history) 예외 패턴을 두지 않는다. 정말로 이력으로 남길 문장은 <!-- doc-sync:keep 이유 --> 로 표시한다.",
+  "keep_marker": "doc-sync:keep",
+  "exempt_files": {},
+  "history_files": {},
+  "facts": [
+    {
+      "id": "unit-tests",
+      "project": "agentic-web",
+      "label": "본 시험 수 (node --test \"tests/**/*.test.mjs\")",
+      "value": "217",
+      "as_of": "2026-12-27",
+      "source": "docs/PRODUCT.md 「Measured 2026-12-25: 217 tests, 0 fail」 ↔ node --test \"tests/**/*.test.mjs\" 의 # tests 217 (로컬 213 pass · 4 skipped, CI 러너 214 pass · 3 skipped)",
+      "stale": [
+        "216 tests",
+        "218 tests",
+        "215 tests",
+        "219 tests"
+      ],
+      "severity": "fail",
+      "why": "시험을 더하거나 빼면서 docs/PRODUCT.md 의 시험 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "node --test \"tests/**/*.test.mjs\"",
+        "pattern": "# tests (\\d+)"
+      }
+    },
+    {
+      "id": "example-tests",
+      "project": "agentic-web",
+      "label": "예제 시험 수 (node --test \"examples/*/tests/*.test.mjs\")",
+      "value": "122",
+      "as_of": "2026-12-27",
+      "source": "docs/PRODUCT.md 「node --test \"examples/*/tests/*.test.mjs\" → 122 tests, 0 failures」 ↔ # tests 122 (guesthouse 35 + harbor tours 55 + pizza 32)",
+      "stale": [
+        "121 tests",
+        "123 tests",
+        "120 tests",
+        "124 tests"
+      ],
+      "severity": "fail",
+      "why": "예제 시험을 더하거나 빼면서 docs/PRODUCT.md 의 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "node --test \"examples/*/tests/*.test.mjs\"",
+        "pattern": "# tests (\\d+)"
+      }
+    },
+    {
+      "id": "guesthouse-tests",
+      "project": "agentic-web",
+      "label": "guesthouse 예제 시험 수 (examples/guesthouse_agentified)",
+      "value": "35",
+      "as_of": "2026-12-27",
+      "source": "docs/PRODUCT.md 「(guesthouse 35, harbor tours 55, pizza 32)」 ↔ node --test \"examples/guesthouse_agentified/tests/*.test.mjs\" 의 # tests 35",
+      "stale": [
+        "guesthouse 34",
+        "guesthouse 36"
+      ],
+      "severity": "fail",
+      "why": "guesthouse 예제 시험 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "node --test \"examples/guesthouse_agentified/tests/*.test.mjs\"",
+        "pattern": "# tests (\\d+)"
+      }
+    },
+    {
+      "id": "harbor-tours-tests",
+      "project": "agentic-web",
+      "label": "harbor tours 예제 시험 수 (examples/harbor_tours_agentified)",
+      "value": "55",
+      "as_of": "2026-12-27",
+      "source": "docs/PRODUCT.md 「(guesthouse 35, harbor tours 55, pizza 32)」 ↔ node --test \"examples/harbor_tours_agentified/tests/*.test.mjs\" 의 # tests 55",
+      "stale": [
+        "harbor tours 54",
+        "harbor tours 56"
+      ],
+      "severity": "fail",
+      "why": "harbor tours 예제 시험 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "node --test \"examples/harbor_tours_agentified/tests/*.test.mjs\"",
+        "pattern": "# tests (\\d+)"
+      }
+    },
+    {
+      "id": "pizza-tests",
+      "project": "agentic-web",
+      "label": "pizza 예제 시험 수 (examples/marrow_point_pizza_agentified)",
+      "value": "32",
+      "as_of": "2026-12-27",
+      "source": "docs/PRODUCT.md 「(guesthouse 35, harbor tours 55, pizza 32)」 ↔ node --test \"examples/marrow_point_pizza_agentified/tests/*.test.mjs\" 의 # tests 32",
+      "stale": [
+        "pizza 31",
+        "pizza 33"
+      ],
+      "severity": "fail",
+      "why": "pizza 예제 시험 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "node --test \"examples/marrow_point_pizza_agentified/tests/*.test.mjs\"",
+        "pattern": "# tests (\\d+)"
+      }
+    },
+    {
+      "id": "agentify-scripts",
+      "project": "agentic-web",
+      "label": "agentify-website 스크립트 수 (skills/agentify-website/scripts/*.mjs)",
+      "value": "3",
+      "as_of": "2026-12-27",
+      "source": "README 「three Node.js scripts in skills/agentify-website/scripts/」 ↔ build_network.mjs · check_partner.mjs · serve_site.mjs = 3개",
+      "stale": [
+        "two Node.js scripts",
+        "four Node.js scripts"
+      ],
+      "severity": "fail",
+      "why": "스크립트를 더하거나 빼면서 README 의 'three Node.js scripts' 를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "file_count",
+        "path": "skills/agentify-website/scripts/*.mjs"
+      }
+    },
+    {
+      "id": "agentified-examples",
+      "project": "agentic-web",
+      "label": "에이전트화 예제 수 (examples/*_agentified/agent-manifest.json)",
+      "value": "3",
+      "as_of": "2026-12-27",
+      "source": "docs/PRODUCT.md 「three runnable Marrow Point examples」 · README 「Three sites in the town of Marrow Point」 ↔ examples/*_agentified/agent-manifest.json = 3개",
+      "stale": [
+        "two runnable Marrow Point examples",
+        "four runnable Marrow Point examples",
+        "Two sites in the town of Marrow Point",
+        "Four sites in the town of Marrow Point"
+      ],
+      "severity": "fail",
+      "why": "예제 사이트를 더하거나 빼면서 README·PRODUCT.md 의 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "file_count",
+        "path": "examples/*_agentified/agent-manifest.json"
+      }
+    }
+  ]
+}

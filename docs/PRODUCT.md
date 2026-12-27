@@ -29,3 +29,4 @@ Personal AI agents are trapped inside the platforms that host them. Without an o
 - `check_partner.mjs http://127.0.0.1:8083/little_oven_pizza --origin http://127.0.0.1:8080` exits 0 against the locally served site (`OK: ... can be called from ...`).
 - `serve_site.mjs` becomes ready (HTTP 200 on `/`) within the `ready_ms` budget of 3000 ms.
 - Every push to `main` runs the `ci` workflow and ends in success.
+- `python3 scripts/gate_selftest.py` → 4 cases pass (clean + public-file `Access-Control-Allow-Origin: *` removed · sandbox worker CSP weakened · plain-HTTP partner URL accepted). `python3 scripts/verify_doc_sync.py --gate` → 7/7 facts match the repository (217 tests · 122 example tests · guesthouse 35 · harbor tours 55 · pizza 32 · 3 `agentify-website` scripts · 3 agentified examples).
