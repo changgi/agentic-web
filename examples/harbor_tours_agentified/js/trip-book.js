@@ -372,14 +372,17 @@ export class TripBook {
    * The code stands in for the reservation when a visitor looks it up, so it must
    * not come from Math.random(), whose sequence can be worked out from other
    * values the page produces. crypto.getRandomValues is used wherever the
-   * platform has it; Math.random() is kept only for environments without it.
+   * platform has it; without it the call fails closed instead of falling back to Math.random().
    *
    * :param limit: the number of choices, from 1 to 256
    * :return: an index from 0 to limit - 1
    */
   static randomIndex(limit) {
     const source = globalThis.crypto;
-    if (typeof source?.getRandomValues !== "function") return Math.floor(Math.random() * limit);
+    if (typeof source?.getRandomValues !== "function") {
+      // 예약 코드는 조회 자격 증명과 같아 MT19937(Math.random) 폴백을 두지 않는다 — 발급을 거부한다(fail closed).
+      throw new Error("crypto.getRandomValues is unavailable; refusing to issue a predictable booking code.");
+    }
     // Skip the bytes above the highest whole multiple of limit, so no letter is likelier than another.
     const ceiling = Math.floor(256 / limit) * limit;
     const byte = new Uint8Array(1);

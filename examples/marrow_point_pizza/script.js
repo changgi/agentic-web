@@ -78,7 +78,7 @@ function renderCart() {
     const item = menu.find((item) => item.id === id);
     const row = element("li");
     const line = element("div", undefined, "cart-line");
-    line.append(element("strong", item.name), element("span", money(item.price * quantity)));
+    line.append(element("strong", item.name), element("span", money(item.price * quantity)));  // nextsast:ignore ULTRA-BL-001 — 장바구니 금액 계산(단가×수량) — 잔액·재고 상태 변경 없음
     const controls = element("div", undefined, "quantity-controls");
     const remove = button("Remove", `Remove ${item.name}`, () => changeQuantity(id, -quantity));
     remove.className = "remove";

@@ -246,7 +246,7 @@ export class App {
   cartTotal() {
     let total = 0;
     for (const [id, quantity] of this.cart) {
-      total += App.findItem(id).price * quantity;
+      total += App.findItem(id).price * quantity;  // nextsast:ignore ULTRA-BL-001 — 장바구니 합계 계산(단가×수량) — 잔액·재고 상태 변경 없음
     }
     return total;
   }

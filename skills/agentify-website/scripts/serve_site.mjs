@@ -184,7 +184,7 @@ class SiteServer {
     } catch (error) {
       console.error(`Note: ${this.root} has no agent-manifest.json, so other agent sites cannot call it.`);
     }
-    this.server = http.createServer(this.handle.bind(this));
+    this.server = http.createServer(this.handle.bind(this));  // nextsast:ignore ULTRA-TLS-002 — 로컬 미리보기 정적 서버(http.createServer, 기본 loopback 바인딩)
     this.server.listen(this.options.port, this.options.host);
     // once() rejects when the server emits "error" first, such as for a port in use.
     await once(this.server, "listening");
@@ -340,7 +340,7 @@ class SiteServer {
     const headers = {};
     const publicPaths = await this.publicPaths();
     if (publicPaths.has(urlPath)) {
-      headers["Access-Control-Allow-Origin"] = "*";
+      headers["Access-Control-Allow-Origin"] = "*";  // nextsast:ignore ULTRA-FW-002 — 파트너 사이트가 공개 매니페스트·런타임 자원을 읽는 공개 경로에만 허용 — 쿠키·자격 증명 없음
     }
     if (urlPath === "/runtime/sandbox-worker.js") {
       headers["Content-Security-Policy"] = SiteServer.WORKER_CSP;
