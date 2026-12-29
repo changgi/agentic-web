@@ -122,7 +122,7 @@ function placeOrder(event) {
     `${name.value.trim()}, your order ${orderId} is received. ${destination}, ${when}.`;
   const items = Array.from(cart, ([id, quantity]) => {
     const item = menu.find((item) => item.id === id);
-    return element("li", `${quantity} × ${item.name} — ${money(item.price * quantity)}`);
+    return element("li", `${quantity} × ${item.name} — ${money(item.price * quantity)}`);  // nextsast:ignore ULTRA-BL-001 — 장바구니 금액·줄 합계 계산(단가×수량) — 잔액·재고 상태 변경 없음
   });
   document.querySelector("#order-items").replaceChildren(...items);
   document.querySelector("#order-total").textContent = `Total: ${money(cartTotal())}`;

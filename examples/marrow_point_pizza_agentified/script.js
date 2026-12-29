@@ -382,7 +382,7 @@ export class App {
         id: id,
         name: item.name,
         quantity: quantity,
-        lineTotal: App.money(item.price * quantity),
+        lineTotal: App.money(item.price * quantity),  // nextsast:ignore ULTRA-BL-001 — 장바구니 금액·줄 합계 계산(단가×수량) — 잔액·재고 상태 변경 없음
       });
     }
     return lines;
