@@ -552,7 +552,7 @@ export class App {
       const item = App.findItem(id);
       const row = App.element("li");
       const line = App.element("div", undefined, "cart-line");
-      line.append(App.element("strong", item.name), App.element("span", App.money(item.price * quantity)));
+      line.append(App.element("strong", item.name), App.element("span", App.money(item.price * quantity)));  // nextsast:ignore ULTRA-BL-001 — 장바구니 금액·줄 합계 계산(단가×수량) — 잔액·재고 상태 변경 없음
       const controls = App.element("div", undefined, "quantity-controls");
       const remove = App.button("Remove", `Remove ${item.name}`, this.removeFromButton.bind(this, id));
       remove.className = "remove";
